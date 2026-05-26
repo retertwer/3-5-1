@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>KIIP 한국어 어휘 퀴즈 | តេស្តពាក្យកូរ៉េ</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #0A0E1A;
+      font-family: 'Segoe UI', 'Roboto', 'Noto Sans KR', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      margin: 0;
+    }
+    .quiz-container {
+      width: 100%;
+      max-width: 600px;
+      background: #161B2E;
+      border-radius: 32px;
+      padding: 24px 20px 32px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,193,7,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #94A3B8;
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #2d3548;
+      padding-bottom: 12px;
+    }
+    .progress-badge {
+      background: #FFC10720;
+      color: #FFC107;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      border: 1px solid #FFC10750;
+    }
+    .score {
+      background: #1e2537;
+      padding: 6px 18px;
+      border-radius: 30px;
+      color: white;
+    }
+    .question-card {
+      background: #0f1322;
+      border-radius: 24px;
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px solid #2f3a54;
+    }
+    .korean-word {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #FFC107;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+    .phonetic-hint {
+      color: #94A3B8;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .audio-btn {
+      background: #2d374b;
+      border: none;
+      color: white;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+    .audio-btn:hover {
+      background: #FFC107;
+      color: #0A0E1A;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0 10px;
+    }
+    .option-btn {
+      background: #1e2538;
+      border: 2px solid #2d3548;
+      border-radius: 18px;
+      padding: 16px 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #FFC107;
+      background: #2a3147;
+    }
+    .option-btn.correct {
+      background: #10B981;
+      border-color: #10B981;
+      color: white;
+    }
+    .option-btn.wrong {
+      background: #EF4444;
+      border-color: #EF4444;
+      color: white;
+    }
+    .option-btn.disabled-option {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .power-ups {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 4px;
+    }
+    .power-btn {
+      background: #1e2538;
+      border: 1px solid #3a4257;
+      color: #ddd;
+      padding: 10px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      flex: 1;
+      justify-content: center;
+    }
+    .power-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      background: #1a1f2c;
+    }
+    .power-btn.active-hint {
+      background: #FFC107;
+      color: #0A0E1A;
+      border-color: #FFC107;
+    }
+    .translation-hint {
+      color: #94A3B8;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      font-style: italic;
+    }
+    .next-btn {
+      background: #FFC107;
+      border: none;
+      color: #0A0E1A;
+      font-weight: 800;
+      padding: 16px;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.25s;
+      letter-spacing: 0.8px;
+    }
+    .next-btn:disabled {
+      background: #3a4055;
+      color: #7c7f8c;
+      pointer-events: none;
+    }
+    .review-panel {
+      background: #0f1322;
+      border-radius: 20px;
+      padding: 18px;
+      color: white;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #2f3a54;
+      font-size: 0.9rem;
+    }
+    .review-item {
+      border-bottom: 1px solid #2a3140;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hidden {
+      display: none;
+    }
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div class="quiz-container" id="quizApp">
+  <div class="header">
+    <span class="progress-badge" id="progressDisplay">1 / 35</span>
+    <span class="score" id="scoreDisplay">🏆 0</span>
+  </div>
+
+  <!-- Question area -->
+  <div id="quizSection">
+    <div class="question-card">
+      <div class="korean-word" id="koreanWord">지출</div>
+      <div class="phonetic-hint">
+        <button class="audio-btn" id="audioPlayBtn">🔊</button>
+        <span id="khmerHintSmall" style="color:#94A3B8;"></span>
+      </div>
+      <div id="translationHintArea" class="translation-hint"></div>
+    </div>
+    <div class="options-grid" id="optionsContainer"></div>
+    
+    <div class="power-ups">
+      <button class="power-btn" id="hintBtn"><span>💡</span> តម្រុយ</button>
+      <button class="power-btn" id="fiftyBtn"><span>✂️</span> ៥០/៥០</button>
+    </div>
+    <button class="next-btn" id="nextButton" disabled>បន្ទាប់ ▶</button>
+  </div>
+
+  <!-- Review mode after finish -->
+  <div id="reviewSection" class="hidden">
+    <h3 style="color:#FFC107; margin-bottom:12px;">📋 ពិនិត្យឡើងវិញ (Review)</h3>
+    <div class="review-panel" id="reviewList"></div>
+    <button class="next-btn" id="restartButton" style="margin-top:16px;">ចាប់ផ្ដើមម្ដងទៀត</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- VOCABULARY LIST (Korean - Khmer) -----
+    const vocabulary = [
+      { kr: "지출", kh: "ការចំណាយ" },
+      { kr: "축의금", kh: "ប្រាក់ជំនួយការ" },
+      { kr: "통신사", kh: "ក្រុមហ៊ុនទូរគមនាគមន៍" },
+      { kr: "식비", kh: "ថ្លៃម្ហូបអាហារ" },
+      { kr: "장을 보다", kh: "ទៅទិញឥវ៉ាន់" },
+      { kr: "공유", kh: "ចែករំលែក" },
+      { kr: "통신비", kh: "ថ្លៃទូរស័ព្ទ/អ៊ីនធឺណិត" },
+      { kr: "전시 상품", kh: "ទំនិញតាំងពិព័រណ៍" },
+      { kr: "교육비", kh: "ថ្លៃសិក្សា" },
+      { kr: "이월 상품", kh: "ទំនិញសល់ពីរដូវមុន" },
+      { kr: "의료비", kh: "ថ្លៃព្យាបាល" },
+      { kr: "합리적이다", kh: "សមហេតុផល" },
+      { kr: "경조사비", kh: "ថ្លៃពិធីគ្រួសារ" },
+      { kr: "비용이 들다", kh: "ចំណាយថ្លៃ" },
+      { kr: "공과금", kh: "ថ្លៃសាធារណៈ" },
+      { kr: "비용이 부담되다", kh: "មានបន្ទុកចំណាយ" },
+      { kr: "문화생활비", kh: "ថ្លៃកម្សាន្តវប្បធម៌" },
+      { kr: "비용이 부담스럽다", kh: "ចំណាយធ្ងន់" },
+      { kr: "가계부", kh: "សៀវភៅគ្រួសារ" },
+      { kr: "비용을 줄이다", kh: "កាត់បន្ថយចំណាយ" },
+      { kr: "결제하다", kh: "ទូទាត់" },
+      { kr: "공동 구매", kh: "ទិញជាក្រុម" },
+      { kr: "포인트", kh: "ពិន្ទុសន្សំ" },
+      { kr: "벼룩시장", kh: "ផ្សារចៃឆ្នៃ" },
+      { kr: "쿠폰", kh: "គូប៉ុង" },
+      { kr: "정반대", kh: "ផ្ទុយស្រឡះ" },
+      { kr: "적립하다", kh: "សន្សំពិន្ទុ" },
+      { kr: "흠집", kh: "ស្នាមខូច" },
+      { kr: "충동구매", kh: "ទិញដោយមិនគិត" },
+      { kr: "육아용품", kh: "ទំនិញកុមារ" },
+      { kr: "난방비", kh: "ថ្លៃកំដៅ" },
+      { kr: "설문 조사", kh: "ការស្ទង់មតិ" },
+      { kr: "수리하다", kh: "ជួសជុល" },
+      { kr: "실시하다", kh: "អនុវត្ត" },
+      { kr: "중고차", kh: "ឡានជជុះ" },
+      { kr: "물려받다", kh: "ទទួលមរតក" },
+      { kr: "차지하다", kh: "កាន់កាប់" },
+      { kr: "보일러", kh: "ឡចំហាយ" },
+      { kr: "한편", kh: "ម្យ៉ាងវិញ" },
+      { kr: "틀다", kh: "បើក (ឧបករណ៍)" },
+      { kr: "온도", kh: "សីតុណ្ហភាព" }
+    ];
+
+    // ---------- APP STATE ----------
+    const totalQuestions = vocabulary.length;
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let hintUsed = false;       // per question
+    let fiftyUsed = false;
+    let currentOptions = [];    // shuffled options for current question
+    let correctKr = "";
+    
+    // Store user answers for review
+    let reviewData = [];        // { kr, kh, userAnswerCorrect }
+
+    // DOM elements
+    const quizSection = document.getElementById('quizSection');
+    const reviewSection = document.getElementById('reviewSection');
+    const progressDisplay = document.getElementById('progressDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const koreanWordEl = document.getElementById('koreanWord');
+    const khmerHintSmall = document.getElementById('khmerHintSmall');
+    const translationHintArea = document.getElementById('translationHintArea');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const hintBtn = document.getElementById('hintBtn');
+    const fiftyBtn = document.getElementById('fiftyBtn');
+    const nextBtn = document.getElementById('nextButton');
+    const audioPlayBtn = document.getElementById('audioPlayBtn');
+    const reviewList = document.getElementById('reviewList');
+    const restartBtn = document.getElementById('restartButton');
+
+    // Audio using Google TTS with fallback to Web Speech API
+    function speakKorean(text) {
+      if (!text) return;
+      // Try Google Translate TTS (public URL)
+      const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&q=${encodeURIComponent(text)}`;
+      const audio = new Audio(googleTtsUrl);
+      audio.play().catch(() => {
+        // Fallback to Web Speech API
+        if ('speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'ko-KR';
+          utterance.rate = 0.9;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+      });
+    }
+
+    // Shuffle array
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Generate 4 options (1 correct + 3 random wrong)
+    function generateOptions(correctKhmer, currentKr) {
+      const wrongOptions = vocabulary
+        .filter(item => item.kh !== correctKhmer && item.kr !== currentKr)
+        .map(item => item.kh);
+      const shuffledWrong = shuffleArray([...wrongOptions]);
+      const selectedWrong = shuffledWrong.slice(0, 3);
+      let opts = [correctKhmer, ...selectedWrong];
+      return shuffleArray(opts);
+    }
+
+    // Render current question
+    function renderQuestion() {
+      if (currentIndex >= totalQuestions) {
+        finishQuiz();
+        return;
+      }
+      
+      // Reset per-question flags
+      answered = false;
+      hintUsed = false;
+      fiftyUsed = false;
+      
+      const item = vocabulary[currentIndex];
+      correctKr = item.kr;
+      const correctKh = item.kh;
+      
+      koreanWordEl.textContent = correctKr;
+      khmerHintSmall.textContent = ""; 
+      translationHintArea.innerHTML = "";
+      
+      // Enable hint/fifty buttons
+      hintBtn.disabled = false;
+      fiftyBtn.disabled = false;
+      hintBtn.classList.remove('active-hint');
+      
+      // Generate fresh options
+      currentOptions = generateOptions(correctKh, correctKr);
+      
+      // Render option buttons
+      optionsContainer.innerHTML = "";
+      currentOptions.forEach(optText => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', (e) => handleOptionClick(optText, btn));
+        optionsContainer.appendChild(btn);
+      });
+      
+      nextBtn.disabled = true;
+      updateProgress();
+    }
+
+    // Handle option selection
+    function handleOptionClick(selectedKhmer, buttonElement) {
+      if (answered) return;
+      const currentItem = vocabulary[currentIndex];
+      const isCorrect = (selectedKhmer === currentItem.kh);
+      
+      answered = true;
+      
+      // Highlight correct/incorrect
+      const allOptions = document.querySelectorAll('.option-btn');
+      allOptions.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === currentItem.kh) {
+          btn.classList.add('correct');
+        } else if (btn === buttonElement && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+      
+      if (isCorrect) {
+        score++;
+        scoreDisplay.textContent = `🏆 ${score}`;
+      }
+      
+      // Save review data
+      reviewData.push({
+        kr: currentItem.kr,
+        kh: currentItem.kh,
+        userCorrect: isCorrect
+      });
+      
+      // Disable power-ups after answer
+      hintBtn.disabled = true;
+      fiftyBtn.disabled = true;
+      nextBtn.disabled = false;
+      
+      // Show translation hint automatically after answer
+      translationHintArea.innerHTML = `🇰🇭 ${currentItem.kh}`;
+    }
+
+    // Hint button: show Khmer meaning & speak Korean
+    function activateHint() {
+      if (answered || hintUsed || currentIndex >= totalQuestions) return;
+      const item = vocabulary[currentIndex];
+      hintUsed = true;
+      hintBtn.disabled = true;
+      hintBtn.classList.add('active-hint');
+      
+      // Show Khmer translation below word
+      translationHintArea.innerHTML = `💡 ${item.kh}`;
+      khmerHintSmall.textContent = `(${item.kh})`;
+      
+      // Speak Korean word
+      speakKorean(item.kr);
+    }
+
+    // 50/50: remove two wrong options
+    function activateFiftyFifty() {
+      if (answered || fiftyUsed || currentIndex >= totalQuestions) return;
+      const item = vocabulary[currentIndex];
+      const correctKh = item.kh;
+      
+      // Get all option buttons
+      const btns = Array.from(document.querySelectorAll('.option-btn'));
+      const wrongBtns = btns.filter(b => b.textContent !== correctKh);
+      
+      if (wrongBtns.length >= 2) {
+        shuffleArray(wrongBtns);
+        wrongBtns[0].classList.add('disabled-option');
+        wrongBtns[0].style.opacity = '0.4';
+        wrongBtns[1].classList.add('disabled-option');
+        wrongBtns[1].style.opacity = '0.4';
+        // remove event listeners by cloning? simpler: disable pointer events via class
+        wrongBtns[0].style.pointerEvents = 'none';
+        wrongBtns[1].style.pointerEvents = 'none';
+      }
+      
+      fiftyUsed = true;
+      fiftyBtn.disabled = true;
+    }
+
+    function nextQuestion() {
+      if (!answered && currentIndex < totalQuestions) return;
+      currentIndex++;
+      if (currentIndex < totalQuestions) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function updateProgress() {
+      progressDisplay.textContent = `${currentIndex+1} / ${totalQuestions}`;
+    }
+
+    function finishQuiz() {
+      quizSection.classList.add('hidden');
+      reviewSection.classList.remove('hidden');
+      
+      // Build review list
+      reviewList.innerHTML = "";
+      reviewData.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+          <div>
+            <strong style="color:#FFC107;">${item.kr}</strong> 
+            <span style="color:#94A3B8;">→ ${item.kh}</span>
+          </div>
+          <div style="color:${item.userCorrect ? '#10B981' : '#EF4444'}">
+            ${item.userCorrect ? '✔️' : '❌'}
+          </div>
+        `;
+        reviewList.appendChild(div);
+      });
+      
+      // Final score
+      const finalScore = document.createElement('div');
+      finalScore.style.marginTop = '12px';
+      finalScore.innerHTML = `<span style="color:white;">ពិន្ទុសរុប៖ <strong style="color:#FFC107;">${score} / ${totalQuestions}</strong></span>`;
+      reviewList.appendChild(finalScore);
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      reviewData = [];
+      scoreDisplay.textContent = `🏆 0`;
+      quizSection.classList.remove('hidden');
+      reviewSection.classList.add('hidden');
+      renderQuestion();
+    }
+
+    // Event Listeners
+    hintBtn.addEventListener('click', activateHint);
+    fiftyBtn.addEventListener('click', activateFiftyFifty);
+    nextBtn.addEventListener('click', nextQuestion);
+    restartBtn.addEventListener('click', restartQuiz);
+    
+    audioPlayBtn.addEventListener('click', () => {
+      if (currentIndex < totalQuestions) {
+        speakKorean(vocabulary[currentIndex].kr);
+      }
+    });
+
+    // Initial render
+    renderQuestion();
+  })();
+</script>
+</body>
+</html>
